@@ -30,7 +30,7 @@ public class OutgoingMessageBuilderImpl<R, T> implements OutgoingMessageBuilder<
     public @Nullable Runnable registerCallback;
 
     // This impl might need a builder itself at some point
-    public OutgoingMessageBuilderImpl(final MyceliumClient client, final String messageReference, final String destinationChannel, boolean async, T data, @Nullable JsonCodec<T> codec) {
+    public OutgoingMessageBuilderImpl(final MyceliumClient client, final String messageReference, final String destinationChannel, boolean async, @Nullable T data, @Nullable JsonCodec<T> codec) {
         this.client = client;
         this.messageReference = messageReference;
         this.destinationChannel = destinationChannel;
@@ -100,7 +100,11 @@ public class OutgoingMessageBuilderImpl<R, T> implements OutgoingMessageBuilder<
         }
     }
 
-    private String createPayload(T data, @Nullable JsonCodec<T> codec) {
+    private String createPayload(@Nullable T data, @Nullable JsonCodec<T> codec) {
+        if (data == null) {
+            return "";
+        }
+
         try {
             if (data instanceof String string) {
                 return GsonHelper.DEFAULT_INSTANCE.toJson(string, String.class);

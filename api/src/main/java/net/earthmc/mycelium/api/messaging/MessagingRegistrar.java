@@ -35,6 +35,19 @@ public interface MessagingRegistrar {
     <T> Listener registerPlatformChannel(ChannelIdentifier.Bound<T> identifier, Consumer<IncomingMessage<T>> receiver);
 
     /**
+     * Registers a callback for a channel without a data payload.
+     * <p>
+     * The registered channel is platform-relative, which means it will be prefixed with a unique prefix. Messages may be sent to this channel
+     * using {@link MessageRecipient#message(ChannelIdentifier)} with the same channel identifier.
+     *
+     * @param identifier The channel identifier.
+     * @param receiver A consumer for incoming messages on this channel.
+     * @return A listener instance for use in un-registration.
+     * @throws IllegalStateException If the platform this is called on is not a proxy or server one.
+     */
+    Listener registerEmptyPlatformChannel(ChannelIdentifier identifier, Consumer<IncomingMessage<Void>> receiver);
+
+    /**
      * Registers a callback for a bound channel.
      * <p>
      * Data may be sent through this channel using {@link #message(ChannelIdentifier.Bound, Object)} with the same identifier as used here.
@@ -47,6 +60,17 @@ public interface MessagingRegistrar {
     <T> Listener registerChannel(ChannelIdentifier.Bound<T> identifier, Consumer<IncomingMessage<T>> receiver);
 
     /**
+     * Registers a callback for a channel without a data payload.
+     * <p>
+     * Messages may be sent through this channel using {@link #message(ChannelIdentifier)} with the same identifier as used here.
+     *
+     * @param identifier The channel identifier.
+     * @param receiver A consumer for incoming messages on this channel.
+     * @return A listener instance for use in un-registration.
+     */
+    Listener registerEmptyChannel(ChannelIdentifier identifier, Consumer<IncomingMessage<Void>> receiver);
+
+    /**
      * Creates a new builder for an outgoing message to the specified channel.
      *
      * @param identifier The channel identifier this message will be sent from.
@@ -55,6 +79,14 @@ public interface MessagingRegistrar {
      * @param <T> The type of the data being sent.
      */
     <T> OutgoingMessageBuilder<CompletableFuture<Boolean>, T> message(ChannelIdentifier.Bound<T> identifier, T data);
+
+    /**
+     * Creates a new builder for an outgoing message without data to the specified channel.
+     *
+     * @param identifier The channel identifier this message will be sent to.
+     * @return A new outgoing message builder.
+     */
+    OutgoingMessageBuilder<CompletableFuture<Boolean>, Void> message(ChannelIdentifier identifier);
 
     /**
      * Unregisters all listeners for the given channel.

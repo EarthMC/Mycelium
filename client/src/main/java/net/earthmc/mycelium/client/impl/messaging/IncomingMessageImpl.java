@@ -3,6 +3,7 @@ package net.earthmc.mycelium.client.impl.messaging;
 import net.earthmc.mycelium.api.messaging.IncomingMessage;
 import net.earthmc.mycelium.api.messaging.MessageSender;
 import net.earthmc.mycelium.api.messaging.OutgoingMessageBuilder;
+import net.earthmc.mycelium.api.serialization.Codecs;
 import net.earthmc.mycelium.api.serialization.JsonCodec;
 import net.earthmc.mycelium.client.MyceliumClient;
 
@@ -45,7 +46,7 @@ public class IncomingMessageImpl<T> implements IncomingMessage<T> {
 
         final Class<N> newDataClass = (Class<N>) data.getClass();
         JsonCodec<N> newDataCodec = null;
-        if (newDataClass.equals(this.codec.type())) {
+        if (this.codec != null && newDataClass.equals(this.codec.type())) {
             newDataCodec = (JsonCodec<N>) this.codec;
         }
 
@@ -65,7 +66,7 @@ public class IncomingMessageImpl<T> implements IncomingMessage<T> {
 
         final Class<N> newDataClass = (Class<N>) data.getClass();
         JsonCodec<N> newDataCodec = null;
-        if (newDataClass.equals(this.codec.type())) {
+        if (this.codec != null && newDataClass.equals(this.codec.type())) {
             newDataCodec = (JsonCodec<N>) this.codec;
         }
 
@@ -76,6 +77,18 @@ public class IncomingMessageImpl<T> implements IncomingMessage<T> {
     public <N> OutgoingMessageBuilder<CompletableFuture<Boolean>, N> buildResponse(JsonCodec<N> codec, N data) {
         checkCanRespond();
         return new OutgoingMessageBuilderImpl<>(this.client, internalMessage.messageReference, internalMessage.replyTo, true, data, codec);
+    }
+
+    @Override
+    public OutgoingMessageBuilder<Boolean, Void> buildSyncResponse() {
+        checkCanRespond();
+        return new OutgoingMessageBuilderImpl<>(this.client, internalMessage.messageReference, internalMessage.replyTo, false, null, Codecs.VOID);
+    }
+
+    @Override
+    public OutgoingMessageBuilder<CompletableFuture<Boolean>, Void> buildResponse() {
+        checkCanRespond();
+        return new OutgoingMessageBuilderImpl<>(this.client, internalMessage.messageReference, internalMessage.replyTo, true, null, Codecs.VOID);
     }
 
     private void checkCanRespond() {

@@ -4,6 +4,7 @@ import net.earthmc.mycelium.api.messaging.ChannelIdentifier;
 import net.earthmc.mycelium.api.messaging.OutgoingMessageBuilder;
 import net.earthmc.mycelium.api.network.Proxy;
 import net.earthmc.mycelium.api.network.command.ConsoleCommand;
+import net.earthmc.mycelium.api.serialization.Codecs;
 import net.earthmc.mycelium.api.serialization.JsonCodec;
 import net.earthmc.mycelium.client.MyceliumClient;
 import net.earthmc.mycelium.client.impl.messaging.OutgoingMessageBuilderImpl;
@@ -55,6 +56,11 @@ public class ProxyImpl implements Proxy, PlayerListImpl {
     @Override
     public <T> OutgoingMessageBuilder<CompletableFuture<Boolean>, T> message(ChannelIdentifier.Bound<T> identifier, T data) {
         return new OutgoingMessageBuilderImpl<>(this.client, UUID.randomUUID().toString(), RedisKey.create(this.client.network().id(), "proxy", this.id, "channels", identifier.channel()), true, data, identifier.codec());
+    }
+
+    @Override
+    public OutgoingMessageBuilder<CompletableFuture<Boolean>, Void> message(ChannelIdentifier identifier) {
+        return new OutgoingMessageBuilderImpl<>(this.client, UUID.randomUUID().toString(), RedisKey.create(this.client.network().id(), "proxy", this.id, "channels", identifier.channel()), true, null, Codecs.VOID);
     }
 
     @Override

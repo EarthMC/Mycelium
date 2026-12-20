@@ -8,6 +8,7 @@ import net.earthmc.mycelium.api.messaging.MessagingRegistrar;
 import net.earthmc.mycelium.api.messaging.OutgoingMessageBuilder;
 import net.earthmc.mycelium.api.platform.PlatformType;
 import net.earthmc.mycelium.client.AbstractPlatform;
+import net.earthmc.mycelium.api.serialization.Codecs;
 import net.earthmc.mycelium.api.serialization.JsonCodec;
 import net.earthmc.mycelium.client.MyceliumClient;
 import net.earthmc.mycelium.client.redis.RedisKey;
@@ -117,8 +118,18 @@ public class MessagingRegistrarImpl implements MessagingRegistrar {
     }
 
     @Override
+    public Listener registerEmptyPlatformChannel(ChannelIdentifier identifier, Consumer<IncomingMessage<Void>> receiver) {
+        return registerPlatformChannel(bind(identifier, Codecs.VOID), receiver);
+    }
+
+    @Override
     public <T> Listener registerChannel(ChannelIdentifier.Bound<T> identifier, Consumer<IncomingMessage<T>> receiver) {
         return registerInternal(makeGlobalKey(identifier.channel()), identifier, receiver);
+    }
+
+    @Override
+    public Listener registerEmptyChannel(ChannelIdentifier identifier, Consumer<IncomingMessage<Void>> receiver) {
+        return registerChannel(bind(identifier, Codecs.VOID), receiver);
     }
 
     private <T> Listener registerInternal(String fullChannel, ChannelIdentifier.Bound<T> identifier, Consumer<IncomingMessage<T>> receiver) {
@@ -136,6 +147,11 @@ public class MessagingRegistrarImpl implements MessagingRegistrar {
     @Override
     public <T> OutgoingMessageBuilder<CompletableFuture<Boolean>, T> message(ChannelIdentifier.Bound<T> identifier, T data) {
         return new OutgoingMessageBuilderImpl<>(this.client, newMessageReference(), makeGlobalKey(identifier.channel()), true, data, identifier.codec());
+    }
+
+    @Override
+    public OutgoingMessageBuilder<CompletableFuture<Boolean>, Void> message(ChannelIdentifier identifier) {
+        return new OutgoingMessageBuilderImpl<>(this.client, newMessageReference(), makeGlobalKey(identifier.channel()), true, null, Codecs.VOID);
     }
 
     public <T> OutgoingMessageBuilder<CompletableFuture<Boolean>, T> internalPlatformMessage(ChannelIdentifier.Bound<T> identifier, T data) {

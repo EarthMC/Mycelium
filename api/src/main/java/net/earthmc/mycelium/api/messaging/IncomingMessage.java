@@ -75,4 +75,22 @@ public interface IncomingMessage<T> {
      */
     @CheckReturnValue
     <N> OutgoingMessageBuilder<CompletableFuture<Boolean>, N> buildResponse(JsonCodec<N> codec, N data);
+
+    /**
+     * Creates a new outgoing message builder without data that will synchronously return whether this message was successfully delivered to any listeners.
+     *
+     * @return A new response builder.
+     * @throws IllegalStateException if {@link #acceptsResponses()} is false.
+     */
+    @CheckReturnValue
+    OutgoingMessageBuilder<Boolean, Void> buildSyncResponse();
+
+    /**
+     * Creates a new outgoing message builder without data that will asynchronously return whether this message was successfully delivered to any listeners.
+     *
+     * @return A new response builder.
+     * @throws IllegalStateException if {@link #acceptsResponses()} is false.
+     */
+    @CheckReturnValue
+    OutgoingMessageBuilder<CompletableFuture<Boolean>, Void> buildResponse();
 }
