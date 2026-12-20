@@ -45,4 +45,9 @@ public final class Codecs {
      * A standard {@link Character} codec.
      */
     public static final JsonCodec<Character> CHARACTER = JsonCodec.simple(Character.class);
+
+    /**
+     * A {@link Void} codec for messages that carry no data.
+     */
+    public static final JsonCodec<Void> VOID = JsonCodec.simple(Void.class);
 }

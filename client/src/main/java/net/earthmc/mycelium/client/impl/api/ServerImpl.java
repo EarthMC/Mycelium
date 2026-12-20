@@ -4,6 +4,7 @@ import net.earthmc.mycelium.api.messaging.ChannelIdentifier;
 import net.earthmc.mycelium.api.messaging.OutgoingMessageBuilder;
 import net.earthmc.mycelium.api.network.Server;
 import net.earthmc.mycelium.api.network.command.ConsoleCommand;
+import net.earthmc.mycelium.api.serialization.Codecs;
 import net.earthmc.mycelium.client.MyceliumClient;
 import net.earthmc.mycelium.client.impl.messaging.OutgoingMessageBuilderImpl;
 import net.earthmc.mycelium.client.impl.model.SendJsonMessage;
@@ -53,6 +54,11 @@ public class ServerImpl implements Server, PlayerListImpl {
     @Override
     public <T> OutgoingMessageBuilder<CompletableFuture<Boolean>, T> message(ChannelIdentifier.Bound<T> identifier, T data) {
         return new OutgoingMessageBuilderImpl<>(this.client, UUID.randomUUID().toString(), RedisKey.create(this.client.network().id(), "server", this.name, "channels", identifier.channel()), true, data, identifier.codec());
+    }
+
+    @Override
+    public OutgoingMessageBuilder<CompletableFuture<Boolean>, Void> message(ChannelIdentifier identifier) {
+        return new OutgoingMessageBuilderImpl<>(this.client, UUID.randomUUID().toString(), RedisKey.create(this.client.network().id(), "server", this.name, "channels", identifier.channel()), true, null, Codecs.VOID);
     }
 
     @Override

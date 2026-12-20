@@ -25,4 +25,12 @@ public interface MessageRecipient {
      * @param <T> The type of the data to send in response.
      */
     <T> OutgoingMessageBuilder<CompletableFuture<Boolean>, T> message(ChannelIdentifier.Bound<T> identifier, T data);
+
+    /**
+     * Creates a new outgoing message builder without data.
+     *
+     * @param identifier The channel to send the message over.
+     * @return A new outgoing message builder.
+     */
+    OutgoingMessageBuilder<CompletableFuture<Boolean>, Void> message(ChannelIdentifier identifier);
 }
